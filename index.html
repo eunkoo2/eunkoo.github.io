@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Pages 테스트</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --border: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --border: #334155;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 20px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.8rem; }
+    .sub { color: var(--muted); margin: 0 0 32px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .row { display: flex; justify-content: space-between; padding: 4px 0; gap: 12px; }
+    .row span:first-child { color: var(--muted); }
+    .row span:last-child { font-family: ui-monospace, Consolas, monospace; text-align: right; word-break: break-all; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge.ok { background: rgba(22, 163, 74, 0.15); color: var(--ok); }
+    .badge.local { background: rgba(107, 114, 128, 0.15); color: var(--muted); }
+    .counter { display: flex; align-items: center; gap: 16px; }
+    .counter .num { font-size: 2rem; font-weight: 700; min-width: 60px; text-align: center; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .note { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>GitHub Pages 테스트 페이지</h1>
+    <p class="sub">이 페이지가 보이면 배포가 정상적으로 된 것입니다.</p>
+
+    <div class="card">
+      <h2>배포 상태</h2>
+      <div class="row"><span>호스팅</span><span id="host-badge"></span></div>
+      <div class="row"><span>현재 주소</span><span id="url"></span></div>
+      <div class="row"><span>페이지 연 시각</span><span id="opened"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>JavaScript 동작 확인 — 실시간 시계</h2>
+      <div class="row"><span>현재 시각</span><span id="clock"></span></div>
+      <p class="note">초가 바뀌면 브라우저에서 JS가 정상 실행 중입니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>localStorage 확인 — 방문 카운터</h2>
+      <div class="counter">
+        <button id="minus" class="ghost">−</button>
+        <div class="num" id="count">0</div>
+        <button id="plus">+</button>
+        <button id="reset" class="ghost">초기화</button>
+      </div>
+      <p class="note">
+        새로고침해도 숫자가 유지됩니다. 단, 각자의 브라우저에만 저장되므로
+        다른 사람에게는 공유되지 않습니다 (백엔드가 없기 때문).
+      </p>
+    </div>
+
+    <footer>Static site · No backend · Served by GitHub Pages</footer>
+  </main>
+
+  <script>
+    // 배포 상태
+    const host = location.hostname;
+    const badge = document.getElementById('host-badge');
+    if (host.endsWith('github.io')) {
+      badge.innerHTML = '<span class="badge ok">GitHub Pages ✓</span>';
+    } else {
+      badge.innerHTML = '<span class="badge local">로컬 파일 / 기타</span>';
+    }
+    document.getElementById('url').textContent = location.href;
+
+    const fmt = (d) => d.toLocaleString('ko-KR', { hour12: false });
+    document.getElementById('opened').textContent = fmt(new Date());
+
+    // 실시간 시계
+    const clock = document.getElementById('clock');
+    const tick = () => { clock.textContent = fmt(new Date()); };
+    tick();
+    setInterval(tick, 1000);
+
+    // localStorage 카운터
+    const KEY = 'gh-pages-test-count';
+    const countEl = document.getElementById('count');
+    const load = () => {
+      try { return parseInt(localStorage.getItem(KEY) || '0', 10); }
+      catch (e) { return 0; }
+    };
+    const save = (n) => {
+      try { localStorage.setItem(KEY, String(n)); } catch (e) {}
+      countEl.textContent = n;
+    };
+    let count = load();
+    countEl.textContent = count;
+    document.getElementById('plus').onclick = () => save(++count);
+    document.getElementById('minus').onclick = () => save(--count);
+    document.getElementById('reset').onclick = () => { count = 0; save(0); };
+  </script>
+</body>
+</html>
